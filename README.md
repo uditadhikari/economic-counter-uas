@@ -39,6 +39,4 @@ spawns a separate high-speed inbound missile track (radar track split), or when 
 drones converge into a spatial-temporal swarm?
 4. Economic Advantage Over Baselines : How much cumulative defense spend and asset
 loss does cost-aware streaming optimization save compared to naive baselines (e.g.
-always firing the highest-Pkill
-
-interceptor or a fixed priority order)?
+always firing the highest-Pkill interceptor or a fixed priority order)?
