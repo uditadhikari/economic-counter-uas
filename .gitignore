@@ -1,0 +1,7 @@
+target/
+project/target/
+data/
+.bsp/
+.metals/
+.bloop/
+.DS_Store
