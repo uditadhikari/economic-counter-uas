@@ -92,6 +92,7 @@ lazy val streaming = (project in file("streaming"))
     name := "cuas-streaming",
     Test / javaOptions ++= sparkJava17Options,
     run / fork := true,
+    run / baseDirectory := (LocalRootProject / baseDirectory).value,
     run / javaOptions ++= sparkJava17Options,
     libraryDependencies ++= Seq(
       "org.apache.spark" %% "spark-core"            % sparkVersion,
