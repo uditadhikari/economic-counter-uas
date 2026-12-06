@@ -19,11 +19,17 @@ WEATHER_MODE     ?= open-meteo-fallback
 POLL_INTERVAL    ?= 1
 MAX_POLLS        ?= 3
 TOPIC            ?= radar-events
+DELTA_DIR        ?= data/delta
+CHECKPOINT_DIR   ?= data/checkpoints
+STREAM_TRIGGER   ?= processing-time:5s
+WATERMARK_DELAY  ?= 10m
+WEATHER_ALIGN    ?= as-of-or-latest
 
-.PHONY: help compile test test-common test-sim test-weather \
+.PHONY: help compile test test-common test-sim test-weather test-stream \
         kafka-up kafka-wait kafka-topics kafka-down kafka-reset kafka-offsets kafka-tail kafka-tail-topic \
         sim-smoke sim-storm sim-scale sim-dry-run \
         weather-smoke weather-live weather-mock weather-dry-run \
+        stream-smoke stream-live delta-reset \
         ground-truth run-local
 
 help: ## Show all available local run, Kafka, and test targets
@@ -44,8 +50,8 @@ help: ## Show all available local run, Kafka, and test targets
 compile: ## Compile all sbt modules
 	sbt compile
 
-test: ## Run unit tests across common, simulator, and weather-collector
-	sbt "common/test" "simulator/test" "weather-collector/test"
+test: ## Run unit and integration tests across common, simulator, weather-collector, and streaming
+	sbt "common/test" "simulator/test" "weather-collector/test" "streaming/test"
 
 test-common: ## Run common module unit tests
 	sbt "common/test"
@@ -55,6 +61,9 @@ test-sim: ## Run simulator unit tests
 
 test-weather: ## Run weather-collector unit tests
 	sbt "weather-collector/test"
+
+test-stream: ## Run streaming Bronze & Silver unit + Delta integration tests
+	sbt "streaming/test"
 
 # ------------------------------------------------------------------------------
 # Local Kafka Infrastructure
@@ -145,6 +154,20 @@ weather-mock: ## Publish 6 offline mock weather events cycling all 6 WeatherRegi
 
 weather-dry-run: ## Fetch 1 weather observation and print JSON without publishing to Kafka
 	sbt "weather-collector/run --region-id $(REGION) --lat $(LAT) --lon $(LON) --mode $(WEATHER_MODE) --max-polls 1 --dry-run"
+
+# ------------------------------------------------------------------------------
+# Streaming Bronze & Silver Targets (Pattern 2 Single-Pass)
+# ------------------------------------------------------------------------------
+
+stream-smoke: ## Drain Kafka in a single pass into Bronze + Silver Delta tables and print summary
+	sbt "streaming/runMain cuas.stream.pipeline.BronzeSilverSmokeApp --bootstrap-servers $(BOOTSTRAP) --delta-dir $(DELTA_DIR) --checkpoint-dir $(CHECKPOINT_DIR) --watermark-delay $(WATERMARK_DELAY) --weather-alignment $(WEATHER_ALIGN)"
+
+stream-live: ## Continuously stream Kafka -> Bronze + Silver in memory (Ctrl+C to stop)
+	sbt "streaming/runMain cuas.stream.pipeline.LiveBronzeSilverApp --bootstrap-servers $(BOOTSTRAP) --delta-dir $(DELTA_DIR) --checkpoint-dir $(CHECKPOINT_DIR) --watermark-delay $(WATERMARK_DELAY) --weather-alignment $(WEATHER_ALIGN) --trigger $(STREAM_TRIGGER)"
+
+delta-reset: ## Remove local Delta tables and Spark checkpoints for a clean streaming replay
+	rm -rf $(DELTA_DIR) $(CHECKPOINT_DIR)
+	@echo "Removed $(DELTA_DIR) and $(CHECKPOINT_DIR)."
 
 # ------------------------------------------------------------------------------
 # Ground Truth & Unified End-to-End Local Run
