@@ -24,13 +24,21 @@ CHECKPOINT_DIR   ?= data/checkpoints
 STREAM_TRIGGER   ?= processing-time:5s
 WATERMARK_DELAY  ?= 10m
 WEATHER_ALIGN    ?= as-of-or-latest
+VENV_DIR         ?= .venv
+PYTHON           ?= $(VENV_DIR)/bin/python
+JUPYTER          ?= $(VENV_DIR)/bin/jupyter
+GROUND_TRUTH     ?= data/ground_truth
+RESULTS_DIR      ?= experiments/benchmarks/results
+CHARTS_DIR       ?= experiments/benchmarks/charts
+NOTEBOOK_PATH    ?= experiments/notebooks/cuas_analysis_report.ipynb
 
 .PHONY: help compile test test-common test-analytics test-sim test-weather test-stream \
-        kafka-up kafka-wait kafka-topics kafka-down kafka-reset kafka-offsets kafka-tail kafka-tail-topic \
+        kafka-up kafka-wait kafka-topics kafka-topics-reset kafka-down kafka-reset kafka-offsets kafka-tail kafka-tail-topic \
         sim-smoke sim-storm sim-scale sim-dry-run \
         weather-smoke weather-live weather-mock weather-dry-run \
         stream-smoke stream-live gold-smoke gold-live gold-reset delta-reset \
-        ground-truth run-local
+        ground-truth run-local \
+        exp-setup exp-eval exp-eval-multi exp-charts exp-notebook exp-notebook-exec exp-all
 
 help: ## Show all available local run, Kafka, and test targets
 	@echo "C-UAS Multi-Sensor Economic Defense Optimizer — Unified Local Makefile"
@@ -96,6 +104,15 @@ kafka-topics: ## Create all 6 partitioned C-UAS Kafka topics (idempotent)
 			--create --if-not-exists \
 			--topic "$$topic" --partitions 3 --replication-factor 1; \
 	done
+
+kafka-topics-reset: ## Delete and recreate all 6 Kafka topics without restarting Docker
+	@for topic in $(TOPICS); do \
+		docker exec $(KAFKA_CONTAINER) /opt/kafka/bin/kafka-topics.sh \
+			--bootstrap-server $(BOOTSTRAP) \
+			--delete --topic "$$topic" 2>/dev/null || true; \
+	done
+	@sleep 2
+	@$(MAKE) kafka-topics
 
 kafka-offsets: ## Print partition message counts across all 6 Kafka topics
 	@for topic in $(TOPICS); do \
@@ -209,3 +226,43 @@ run-local: ## Start Kafka, create topics, run simulator + weather-collector toge
 	@echo ""
 	@echo "=== Verifying isolated ground truth ==="
 	@$(MAKE) ground-truth
+
+# ------------------------------------------------------------------------------
+# Experiments — Offline Validation, Charts & Jupyter Report (Step 6)
+# ------------------------------------------------------------------------------
+
+exp-setup: ## Create Python venv and install experiments/requirements.txt
+	@if command -v uv >/dev/null 2>&1; then \
+		uv venv $(VENV_DIR) && uv pip install -r experiments/requirements.txt --python $(PYTHON); \
+	else \
+		python3 -m venv $(VENV_DIR) && $(VENV_DIR)/bin/pip install --upgrade pip && $(VENV_DIR)/bin/pip install -r experiments/requirements.txt; \
+	fi
+
+exp-eval: ## Run offline ground-truth evaluation against DELTA_DIR (auto-matches ground truth)
+	$(PYTHON) experiments/validation/evaluate_pipeline.py \
+		--delta-dir $(DELTA_DIR) \
+		--ground-truth $(GROUND_TRUTH) \
+		--output-dir $(RESULTS_DIR)
+
+exp-eval-multi: ## Run combined CLEAR + FOG + STORM multi-weather offline evaluation
+	$(PYTHON) experiments/validation/evaluate_pipeline.py \
+		--run clear=data/delta::data/ground_truth/ground_truth_bench-clear_seed42.jsonl \
+		--run fog=data/delta_bench_fog::data/ground_truth/ground_truth_bench-fog_seed77.jsonl \
+		--run storm=data/delta_bench_storm::data/ground_truth/ground_truth_bench-storm_seed99.jsonl \
+		--output-dir $(RESULTS_DIR)
+
+exp-charts: ## Generate 300-DPI PNG and interactive Plotly HTML benchmark charts
+	$(PYTHON) experiments/benchmarks/generate_charts.py \
+		--results-dir $(RESULTS_DIR) \
+		--charts-dir $(CHARTS_DIR)
+
+exp-notebook: ## Launch Jupyter Lab on the interactive C-UAS analysis report
+	$(JUPYTER) lab $(NOTEBOOK_PATH)
+
+exp-notebook-exec: ## Execute the Jupyter analysis notebook headlessly in-place
+	$(JUPYTER) nbconvert --to notebook --execute --inplace $(NOTEBOOK_PATH)
+
+exp-all: ## Run single-dir offline evaluation, regenerate charts, and execute notebook
+	@$(MAKE) exp-eval
+	@$(MAKE) exp-charts
+	@$(MAKE) exp-notebook-exec
