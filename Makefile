@@ -25,11 +25,11 @@ STREAM_TRIGGER   ?= processing-time:5s
 WATERMARK_DELAY  ?= 10m
 WEATHER_ALIGN    ?= as-of-or-latest
 
-.PHONY: help compile test test-common test-sim test-weather test-stream \
+.PHONY: help compile test test-common test-analytics test-sim test-weather test-stream \
         kafka-up kafka-wait kafka-topics kafka-down kafka-reset kafka-offsets kafka-tail kafka-tail-topic \
         sim-smoke sim-storm sim-scale sim-dry-run \
         weather-smoke weather-live weather-mock weather-dry-run \
-        stream-smoke stream-live delta-reset \
+        stream-smoke stream-live gold-smoke gold-live gold-reset delta-reset \
         ground-truth run-local
 
 help: ## Show all available local run, Kafka, and test targets
@@ -50,11 +50,14 @@ help: ## Show all available local run, Kafka, and test targets
 compile: ## Compile all sbt modules
 	sbt compile
 
-test: ## Run unit and integration tests across common, simulator, weather-collector, and streaming
-	sbt "common/test" "simulator/test" "weather-collector/test" "streaming/test"
+test: ## Run unit and integration tests across all 5 modules
+	sbt "common/test" "analytics/test" "simulator/test" "weather-collector/test" "streaming/test"
 
 test-common: ## Run common module unit tests
 	sbt "common/test"
+
+test-analytics: ## Run analytics module unit tests (fusion, Bayesian classifier, ExpectedLoss)
+	sbt "analytics/test"
 
 test-sim: ## Run simulator unit tests
 	sbt "simulator/test"
@@ -62,7 +65,7 @@ test-sim: ## Run simulator unit tests
 test-weather: ## Run weather-collector unit tests
 	sbt "weather-collector/test"
 
-test-stream: ## Run streaming Bronze & Silver unit + Delta integration tests
+test-stream: ## Run streaming Bronze, Silver & Gold unit + Delta integration tests
 	sbt "streaming/test"
 
 # ------------------------------------------------------------------------------
@@ -165,7 +168,17 @@ stream-smoke: ## Drain Kafka in a single pass into Bronze + Silver Delta tables 
 stream-live: ## Continuously stream Kafka -> Bronze + Silver in memory (Ctrl+C to stop)
 	sbt "streaming/runMain cuas.stream.pipeline.LiveBronzeSilverApp --bootstrap-servers $(BOOTSTRAP) --delta-dir $(DELTA_DIR) --checkpoint-dir $(CHECKPOINT_DIR) --watermark-delay $(WATERMARK_DELAY) --weather-alignment $(WEATHER_ALIGN) --trigger $(STREAM_TRIGGER)"
 
-delta-reset: ## Remove local Delta tables and Spark checkpoints for a clean streaming replay
+gold-smoke: ## Drain Silver Delta tables into all 6 Gold tables and print policy comparison + samples
+	sbt "streaming/runMain cuas.stream.gold.GoldSmokeApp --delta-dir $(DELTA_DIR) --checkpoint-dir $(CHECKPOINT_DIR)"
+
+gold-live: ## Continuously stream Silver -> all 6 Gold tables with independent checkpoints (Ctrl+C to stop)
+	sbt "streaming/runMain cuas.stream.gold.GoldApp --delta-dir $(DELTA_DIR) --checkpoint-dir $(CHECKPOINT_DIR) --trigger $(STREAM_TRIGGER)"
+
+gold-reset: ## Remove only Gold Delta tables and Gold checkpoints (keeps Bronze + Silver for replay)
+	rm -rf $(DELTA_DIR)/gold_* $(CHECKPOINT_DIR)/gold_*
+	@echo "Removed Gold Delta tables and checkpoints."
+
+delta-reset: ## Remove all local Delta tables and Spark checkpoints for a clean full replay
 	rm -rf $(DELTA_DIR) $(CHECKPOINT_DIR)
 	@echo "Removed $(DELTA_DIR) and $(CHECKPOINT_DIR)."
 

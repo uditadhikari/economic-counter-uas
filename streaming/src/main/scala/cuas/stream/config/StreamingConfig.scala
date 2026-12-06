@@ -37,6 +37,23 @@ object DeltaTables {
     SilverDataQuality
   )
 
+  // Gold (analytics-ready aggregations, stateful tracking, economic policy comparisons)
+  val GoldEventStatistics: String     = "gold_event_statistics"
+  val GoldSensorStatistics: String    = "gold_sensor_statistics"
+  val GoldEconomicMetrics: String     = "gold_economic_metrics"
+  val GoldPolicyComparison: String    = "gold_policy_comparison"
+  val GoldPipelinePerformance: String = "gold_pipeline_performance"
+  val GoldDataQuality: String         = "gold_data_quality"
+
+  val allGold: Vector[String] = Vector(
+    GoldEventStatistics,
+    GoldSensorStatistics,
+    GoldEconomicMetrics,
+    GoldPolicyComparison,
+    GoldPipelinePerformance,
+    GoldDataQuality
+  )
+
   // Single-pass Pattern 2 query checkpoint name
   val LiveBronzeSilverCheckpoint: String = "live_bronze_silver"
 }
