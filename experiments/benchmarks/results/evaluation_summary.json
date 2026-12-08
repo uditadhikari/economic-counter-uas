@@ -1,0 +1,204 @@
+{
+  "runs": [
+    {
+      "label": "clear",
+      "delta_dir": "data/delta",
+      "ground_truth_files": [
+        "data/ground_truth/ground_truth_bench-clear_seed42.jsonl"
+      ],
+      "table_sources": {
+        "gold_event_statistics": "delta:data/delta/gold_event_statistics",
+        "gold_sensor_statistics": "delta:data/delta/gold_sensor_statistics",
+        "gold_economic_metrics": "delta:data/delta/gold_economic_metrics",
+        "gold_policy_comparison": "delta:data/delta/gold_policy_comparison",
+        "gold_pipeline_performance": "delta:data/delta/gold_pipeline_performance",
+        "gold_data_quality": "delta:data/delta/gold_data_quality",
+        "silver_sensor_observations": "delta:data/delta/silver_sensor_observations"
+      }
+    },
+    {
+      "label": "fog",
+      "delta_dir": "data/delta_bench_fog",
+      "ground_truth_files": [
+        "data/ground_truth/ground_truth_bench-fog_seed77.jsonl"
+      ],
+      "table_sources": {
+        "gold_event_statistics": "delta:data/delta_bench_fog/gold_event_statistics",
+        "gold_sensor_statistics": "delta:data/delta_bench_fog/gold_sensor_statistics",
+        "gold_economic_metrics": "delta:data/delta_bench_fog/gold_economic_metrics",
+        "gold_policy_comparison": "delta:data/delta_bench_fog/gold_policy_comparison",
+        "gold_pipeline_performance": "delta:data/delta_bench_fog/gold_pipeline_performance",
+        "gold_data_quality": "delta:data/delta_bench_fog/gold_data_quality",
+        "silver_sensor_observations": "delta:data/delta_bench_fog/silver_sensor_observations"
+      }
+    },
+    {
+      "label": "storm",
+      "delta_dir": "data/delta_bench_storm",
+      "ground_truth_files": [
+        "data/ground_truth/ground_truth_bench-storm_seed99.jsonl"
+      ],
+      "table_sources": {
+        "gold_event_statistics": "delta:data/delta_bench_storm/gold_event_statistics",
+        "gold_sensor_statistics": "delta:data/delta_bench_storm/gold_sensor_statistics",
+        "gold_economic_metrics": "delta:data/delta_bench_storm/gold_economic_metrics",
+        "gold_policy_comparison": "delta:data/delta_bench_storm/gold_policy_comparison",
+        "gold_pipeline_performance": "delta:data/delta_bench_storm/gold_pipeline_performance",
+        "gold_data_quality": "delta:data/delta_bench_storm/gold_data_quality",
+        "silver_sensor_observations": "delta:data/delta_bench_storm/silver_sensor_observations"
+      }
+    }
+  ],
+  "table_row_counts": {
+    "gold_event_statistics": 43,
+    "gold_sensor_statistics": 172,
+    "gold_economic_metrics": 2169,
+    "gold_policy_comparison": 9,
+    "gold_pipeline_performance": 43,
+    "gold_data_quality": 21,
+    "silver_sensor_observations": 51152,
+    "ground_truth": 516
+  },
+  "offline_ground_truth_validation": {
+    "total_ground_truth_tracks": 516,
+    "matched_tracks": 516,
+    "track_coverage_pct": 100.0,
+    "matched_engagements": 723,
+    "track_classification_accuracy_pct": 99.6124031007752,
+    "engagement_classification_accuracy_pct": 99.1701244813278,
+    "macro_f1": 0.9975952618809761,
+    "weighted_f1": 0.9961240310077519,
+    "cost_mae_usd": 14203.463647257073,
+    "cost_rmse_usd": 68644.24043480179,
+    "cost_mape_pct": 29.45647076180877,
+    "cost_median_ape_pct": 20.309768269455013,
+    "cost_mean_log10_abs_error": 0.11414814852658484,
+    "cost_pearson_r": 0.9520101063594795,
+    "cost_r2": 0.904276935632432,
+    "asset_risk_mae_usd": 2438.847746324711,
+    "asset_risk_mape_pct": 11.043445641363702
+  },
+  "policy_comparison": [
+    {
+      "policy_name": "cost_aware",
+      "total_engagements": 723,
+      "engaged_count": 511,
+      "unengaged_count": 212,
+      "cumulative_shot_cost_usd": 12071003.0,
+      "cumulative_residual_risk_usd": 122034145.16799562,
+      "cumulative_expected_loss_usd": 134105148.1679956,
+      "signal_jamming_shots": 134,
+      "gps_jamming_shots": 113,
+      "laser_guns_shots": 26,
+      "microwave_attack_shots": 16,
+      "burst_shell_shots": 175,
+      "missiles_shots": 47,
+      "avg_shot_cost_usd": 16695.716459197785,
+      "avg_p_kill": 0.4982469905119385,
+      "cost_savings_vs_highest_pkill_usd": 236731.0,
+      "cost_savings_vs_highest_pkill_pct": 1.9234328593711887,
+      "expected_loss_savings_vs_highest_pkill_usd": 30088016.897649556,
+      "expected_loss_savings_vs_highest_pkill_pct": 18.324768199468128,
+      "cost_savings_vs_fixed_priority_usd": 364249.0,
+      "cost_savings_vs_fixed_priority_pct": 2.929164603982292,
+      "expected_loss_savings_vs_fixed_priority_usd": 21557389.572719336,
+      "expected_loss_savings_vs_fixed_priority_pct": 13.848797459943253
+    },
+    {
+      "policy_name": "always_highest_pkill",
+      "total_engagements": 723,
+      "engaged_count": 476,
+      "unengaged_count": 247,
+      "cumulative_shot_cost_usd": 12307734.0,
+      "cumulative_residual_risk_usd": 151885431.0656452,
+      "cumulative_expected_loss_usd": 164193165.06564516,
+      "signal_jamming_shots": 127,
+      "gps_jamming_shots": 96,
+      "laser_guns_shots": 23,
+      "microwave_attack_shots": 14,
+      "burst_shell_shots": 168,
+      "missiles_shots": 48,
+      "avg_shot_cost_usd": 17023.145228215766,
+      "avg_p_kill": 0.47039432709886164,
+      "cost_savings_vs_highest_pkill_usd": 0.0,
+      "cost_savings_vs_highest_pkill_pct": 0.0,
+      "expected_loss_savings_vs_highest_pkill_usd": 0.0,
+      "expected_loss_savings_vs_highest_pkill_pct": 0.0,
+      "cost_savings_vs_fixed_priority_usd": 127518.0,
+      "cost_savings_vs_fixed_priority_pct": 1.02545569643462,
+      "expected_loss_savings_vs_fixed_priority_usd": -8530627.32493022,
+      "expected_loss_savings_vs_fixed_priority_pct": -5.480205737837562
+    },
+    {
+      "policy_name": "fixed_priority",
+      "total_engagements": 723,
+      "engaged_count": 486,
+      "unengaged_count": 237,
+      "cumulative_shot_cost_usd": 12435252.0,
+      "cumulative_residual_risk_usd": 143227285.74071497,
+      "cumulative_expected_loss_usd": 155662537.74071494,
+      "signal_jamming_shots": 66,
+      "gps_jamming_shots": 96,
+      "laser_guns_shots": 18,
+      "microwave_attack_shots": 19,
+      "burst_shell_shots": 239,
+      "missiles_shots": 48,
+      "avg_shot_cost_usd": 17199.51867219917,
+      "avg_p_kill": 0.46534891760636926,
+      "cost_savings_vs_highest_pkill_usd": -127518.0,
+      "cost_savings_vs_highest_pkill_pct": -1.0360802402781861,
+      "expected_loss_savings_vs_highest_pkill_usd": 8530627.32493022,
+      "expected_loss_savings_vs_highest_pkill_pct": 5.195482602165344,
+      "cost_savings_vs_fixed_priority_usd": 0.0,
+      "cost_savings_vs_fixed_priority_pct": 0.0,
+      "expected_loss_savings_vs_fixed_priority_usd": 0.0,
+      "expected_loss_savings_vs_fixed_priority_pct": 0.0
+    }
+  ],
+  "operational_metrics": {
+    "performance": {
+      "total_processed_events": 51152,
+      "num_windows": 43,
+      "num_batches": 3,
+      "overall_throughput_events_per_sec": 325808.9171974522,
+      "mean_window_throughput_eps": 22562.835120754527,
+      "peak_window_throughput_eps": 61217.391304347824,
+      "p50_latency_ms": 1651.0,
+      "p95_latency_ms": 1743.0,
+      "p99_latency_ms": 1743.0,
+      "avg_batch_processing_ms": 52.333333333333336
+    },
+    "data_quality": {
+      "total_records": 51914,
+      "valid_rate_pct": 100.0,
+      "quarantine_rate_pct": 0.0,
+      "duplicate_rate_pct": 0.0,
+      "missing_observation_rate_pct": 48.68628886234927,
+      "late_arrival_rate_pct": 0.0
+    },
+    "event_statistics": {
+      "num_event_windows": 43,
+      "peak_active_tracks_in_window": 37,
+      "total_window_observations": 51152,
+      "total_track_split_detections": 25,
+      "total_swarm_clusters_detected": 41
+    }
+  },
+  "exported_csvs": [
+    "experiments/benchmarks/results/policy_comparison_summary.csv",
+    "experiments/benchmarks/results/cumulative_economics_timeseries.csv",
+    "experiments/benchmarks/results/effector_mix_by_policy.csv",
+    "experiments/benchmarks/results/effector_by_true_class.csv",
+    "experiments/benchmarks/results/phase_and_swarm_adaptation.csv",
+    "experiments/benchmarks/results/confusion_matrix.csv",
+    "experiments/benchmarks/results/classification_metrics_by_class.csv",
+    "experiments/benchmarks/results/classification_by_weather.csv",
+    "experiments/benchmarks/results/cost_estimation_errors.csv",
+    "experiments/benchmarks/results/track_level_predictions.csv",
+    "experiments/benchmarks/results/synthetic_distribution_validation.csv",
+    "experiments/benchmarks/results/weather_sensitivity_validation.csv",
+    "experiments/benchmarks/results/pipeline_performance_summary.csv",
+    "experiments/benchmarks/results/data_quality_summary.csv",
+    "experiments/benchmarks/results/event_statistics_summary.csv"
+  ]
+}
