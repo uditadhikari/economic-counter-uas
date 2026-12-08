@@ -1,0 +1,8 @@
+true_drone_class,commercial_quadcopter,low_rcs_rf_silent_scout,low_altitude_fast_fpv,loitering_munition,coordinated_swarm,standoff_strike_uav,spawned_standoff_missile
+commercial_quadcopter,76,0,0,0,1,0,0
+low_rcs_rf_silent_scout,0,48,0,0,0,0,0
+low_altitude_fast_fpv,0,0,57,0,0,0,0
+loitering_munition,0,0,0,37,0,0,0
+coordinated_swarm,1,0,0,0,259,0,0
+standoff_strike_uav,0,0,0,0,0,21,0
+spawned_standoff_missile,0,0,0,0,0,0,16

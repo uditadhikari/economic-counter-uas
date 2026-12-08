@@ -1,0 +1,8 @@
+archetype,label,support,predicted_count,true_positives,precision,recall,f1_score
+commercial_quadcopter,Commercial Quadcopter,77,77,76,0.987012987012987,0.987012987012987,0.987012987012987
+low_rcs_rf_silent_scout,Low-RCS RF-Silent Scout,48,48,48,1.0,1.0,1.0
+low_altitude_fast_fpv,Low-Alt Fast FPV,57,57,57,1.0,1.0,1.0
+loitering_munition,Loitering Munition,37,37,37,1.0,1.0,1.0
+coordinated_swarm,Coordinated Swarm,260,260,259,0.9961538461538462,0.9961538461538462,0.9961538461538462
+standoff_strike_uav,Standoff Strike UAV,21,21,21,1.0,1.0,1.0
+spawned_standoff_missile,Spawned Standoff Missile,16,16,16,1.0,1.0,1.0
